@@ -2530,6 +2530,15 @@ export type NumberFilterNullable = {
     ne?: number | null;
     notIn?: number[];
 };
+export type MonthDay = {
+    /** Day of the month */
+    day: number;
+    /** Month */
+    month: number;
+};
+export type MonthDayFilter = {
+    eq: MonthDay;
+};
 export type DateFilterNullable = {
     eq?: string | null;
     gt?: string;
@@ -2579,6 +2588,7 @@ export type SearchFilterBranch = {
     state?: StringFilterNullable;
     tagIds?: IdsFilter;
     takenAt?: DateFilter;
+    takenOnDay?: MonthDayFilter;
     trashedAt?: DateFilterNullable;
     "type"?: EnumFilterAssetType;
     updatedAt?: DateFilter;
@@ -2614,6 +2624,7 @@ export type SearchFilter = {
     state?: StringFilterNullable;
     tagIds?: IdsFilter;
     takenAt?: DateFilter;
+    takenOnDay?: MonthDayFilter;
     trashedAt?: DateFilterNullable;
     "type"?: EnumFilterAssetType;
     updatedAt?: DateFilter;

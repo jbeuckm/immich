@@ -349,6 +349,34 @@ describe(SearchService.name, () => {
       expect(response.assets.nextCursor).toBeNull();
     });
 
+    it('should filter by the local month and day across years', async () => {
+      const { sut, ctx } = setup();
+      const { user } = await ctx.newUser();
+      const { asset: older } = await ctx.newAsset({
+        ownerId: user.id,
+        localDateTime: new Date('2019-03-14T12:00:00Z'),
+      });
+      const { asset: lateEvening } = await ctx.newAsset({
+        ownerId: user.id,
+        fileCreatedAt: new Date('2023-03-15T04:30:00Z'),
+        localDateTime: new Date('2023-03-14T23:30:00Z'),
+      });
+      await ctx.newAsset({
+        ownerId: user.id,
+        fileCreatedAt: new Date('2022-03-14T03:00:00Z'),
+        localDateTime: new Date('2022-03-13T22:00:00Z'),
+      });
+      await ctx.newAsset({ ownerId: user.id, localDateTime: new Date('2023-04-14T12:00:00Z') });
+
+      const auth = factory.auth({ user: { id: user.id } });
+      const response = await sut.searchMetadata(auth, {
+        size: 250,
+        filter: { takenOnDay: { eq: { month: 3, day: 14 } } },
+      });
+
+      expect(response.assets.items.map(({ id }) => id).toSorted()).toEqual([older.id, lateEvening.id].toSorted());
+    });
+
     it('should combine OR branches', async () => {
       const { sut, ctx } = setup();
       const { user } = await ctx.newUser();

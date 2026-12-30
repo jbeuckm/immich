@@ -135,6 +135,37 @@ describe(SearchController.name, () => {
       );
     });
 
+    it('should reject a month that does not exist', async () => {
+      const { status, body } = await request(ctx.getHttpServer())
+        .post('/search/metadata')
+        .send({ filter: { takenOnDay: { eq: { month: 13, day: 1 } } } });
+      expect(status).toBe(400);
+      expect(body).toEqual(
+        errorDto.validationError([
+          { path: ['filter', 'takenOnDay', 'eq', 'month'], message: 'Too big: expected number to be <=12' },
+        ]),
+      );
+    });
+
+    it('should reject a day that does not exist in the month', async () => {
+      const { status, body } = await request(ctx.getHttpServer())
+        .post('/search/metadata')
+        .send({ filter: { takenOnDay: { eq: { month: 2, day: 30 } } } });
+      expect(status).toBe(400);
+      expect(body).toEqual(
+        errorDto.validationError([
+          { path: ['filter', 'takenOnDay', 'eq', 'day'], message: 'Day does not exist in the given month' },
+        ]),
+      );
+    });
+
+    it('should accept February 29', async () => {
+      const { status } = await request(ctx.getHttpServer())
+        .post('/search/metadata')
+        .send({ filter: { takenOnDay: { eq: { month: 2, day: 29 } } } });
+      expect(status).toBe(200);
+    });
+
     it('should reject a nested or', async () => {
       const { status, body } = await request(ctx.getHttpServer())
         .post('/search/metadata')

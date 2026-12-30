@@ -25,6 +25,7 @@ import { DummyValue, GenerateSqlQueries } from 'src/decorators.js';
 import { AssetEditActionItem } from 'src/dtos/editing.dto.js';
 import {
   IdsFilter,
+  MonthDayFilter,
   SearchFilterBranch,
   StringFilter,
   StringPatternFilter,
@@ -769,6 +770,17 @@ function existsPredicates(
   return [filter.eq ? exists : eb.not(exists)];
 }
 
+function monthDayPredicates(eb: AssetExpressionBuilder, filter?: MonthDayFilter): Expression<SqlBool>[] {
+  if (!filter) {
+    return [];
+  }
+  const { month, day } = filter.eq;
+  return [
+    eb(sql`date_part('month', (asset."localDateTime" at time zone 'UTC')::date)::int`, '=', month),
+    eb(sql`date_part('day', (asset."localDateTime" at time zone 'UTC')::date)::int`, '=', day),
+  ];
+}
+
 // predicates are collected as expressions rather than chained `where` calls so the same
 // helpers can build each `or` branch, which must compose into eb.and/eb.or
 function branchPredicates(eb: AssetExpressionBuilder, branch: SearchFilterBranch) {
@@ -800,6 +812,7 @@ function branchPredicates(eb: AssetExpressionBuilder, branch: SearchFilterBranch
         ]
       : []),
     ...comparisonPredicates(eb, 'asset.fileCreatedAt', branch.takenAt),
+    ...monthDayPredicates(eb, branch.takenOnDay),
     ...comparisonPredicates(eb, 'asset.createdAt', branch.createdAt),
     ...comparisonPredicates(eb, 'asset.updatedAt', branch.updatedAt),
     ...comparisonPredicates(eb, 'asset.deletedAt', branch.trashedAt),
@@ -1005,6 +1018,10 @@ export const searchMetadataV3Examples: GenerateSqlQueries[] = [
       },
       scopeExample,
     ],
+  },
+  {
+    name: 'month-day-eq',
+    params: [{ take: 100 }, { filter: { takenOnDay: { eq: { month: 3, day: 14 } } } }, scopeExample],
   },
   {
     name: 'order-fileSize-noExif',

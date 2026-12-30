@@ -1,4 +1,5 @@
 import { createZodDto } from '@immich/nestjs-standard-schema/zod';
+import { DateTime } from 'luxon';
 import z from 'zod';
 import { Place } from 'src/database.js';
 import { HistoryBuilder } from 'src/decorators.js';
@@ -174,6 +175,21 @@ const DateFilterNullableSchema = nonEmptyPartial({
   ...dateRangeShape,
 }).meta({ id: 'DateFilterNullable' });
 
+const LEAP_YEAR = 2000;
+
+const MonthDaySchema = z
+  .object({
+    month: z.int().min(1).max(12).describe('Month'),
+    day: z.int().min(1).max(31).describe('Day of the month'),
+  })
+  .refine(({ month, day }) => DateTime.utc(LEAP_YEAR, month, day).isValid, {
+    message: 'Day does not exist in the given month',
+    path: ['day'],
+  })
+  .meta({ id: 'MonthDay' });
+
+const MonthDayFilterSchema = z.object({ eq: MonthDaySchema }).meta({ id: 'MonthDayFilter' });
+
 const BoolFilterSchema = z.object({ eq: z.boolean() }).meta({ id: 'BoolFilter' });
 
 const enumFilterSchema = <T extends z.core.util.EnumLike>(values: z.ZodEnum<T>, id: string) =>
@@ -230,6 +246,7 @@ const searchFilterBranchShape = {
   rating: NumberFilterNullableSchema,
   fileSizeInBytes: NumberFilterSchema,
   takenAt: DateFilterSchema,
+  takenOnDay: MonthDayFilterSchema,
   createdAt: DateFilterSchema,
   updatedAt: DateFilterSchema,
   trashedAt: DateFilterNullableSchema,
@@ -266,6 +283,7 @@ export type NumberFilter = z.infer<typeof NumberFilterSchema>;
 export type NumberFilterNullable = z.infer<typeof NumberFilterNullableSchema>;
 export type DateFilter = z.infer<typeof DateFilterSchema>;
 export type DateFilterNullable = z.infer<typeof DateFilterNullableSchema>;
+export type MonthDayFilter = z.infer<typeof MonthDayFilterSchema>;
 export type SearchOrder = z.infer<typeof SearchOrderSchema>;
 export type SearchFilter = z.infer<typeof SearchFilterSchema>;
 export type SearchFilterBranch = z.infer<typeof SearchFilterBranchSchema>;

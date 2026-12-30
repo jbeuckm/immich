@@ -26730,6 +26730,38 @@
         ],
         "type": "object"
       },
+      "MonthDay": {
+        "properties": {
+          "day": {
+            "description": "Day of the month",
+            "maximum": 31,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "month": {
+            "description": "Month",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "month"
+        ],
+        "type": "object"
+      },
+      "MonthDayFilter": {
+        "properties": {
+          "eq": {
+            "$ref": "#/components/schemas/MonthDay"
+          }
+        },
+        "required": [
+          "eq"
+        ],
+        "type": "object"
+      },
       "NotificationCreateDto": {
         "properties": {
           "data": {
@@ -29992,6 +30024,9 @@
           "takenAt": {
             "$ref": "#/components/schemas/DateFilter"
           },
+          "takenOnDay": {
+            "$ref": "#/components/schemas/MonthDayFilter"
+          },
           "trashedAt": {
             "$ref": "#/components/schemas/DateFilterNullable"
           },
@@ -30093,6 +30128,9 @@
           },
           "takenAt": {
             "$ref": "#/components/schemas/DateFilter"
+          },
+          "takenOnDay": {
+            "$ref": "#/components/schemas/MonthDayFilter"
           },
           "trashedAt": {
             "$ref": "#/components/schemas/DateFilterNullable"
